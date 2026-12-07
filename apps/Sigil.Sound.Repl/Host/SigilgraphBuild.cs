@@ -64,6 +64,19 @@ internal sealed class SigilgraphBuild
 
     internal NoteStream? StreamNotesOut { get; private set; }
 
+    internal List<int> HeldNotes { get; } = [];
+
+    // Held notes add up and sit beside whatever Out.Notes plays; the same rules as the device.
+    internal void HoldNote(int pitch)
+    {
+        if (pitch is < 0 or > 127)
+            throw new SigilgraphException($"Out.Hold takes a MIDI pitch from 0 to 127, such as Pitch.E2; {pitch} is outside it.");
+        if (HeldNotes.Count >= 64)
+            throw new SigilgraphException("Out.Hold can hold 64 notes at once; that ceiling only stops runaway code.");
+        if (!HeldNotes.Contains(pitch))
+            HeldNotes.Add(pitch);
+    }
+
     internal NoteStream NotesInput
     {
         get
@@ -324,6 +337,14 @@ internal sealed class SigilgraphSession
         // There is no device to send notes to, so one voice plays them and the page draws them as a strip; the snippet's own sound stays
         // as it was. A pattern of notes goes the same way as a stream, on the page's note clock, as it does on the device's transport.
         var notes = build.StreamNotesOut ?? build.LiveNotesOut?.ToStream();
+        if (build.HeldNotes.Count > 0)
+        {
+            // Held notes are pressed once, before the first block, and never let go while the snippet runs.
+            var held = new NoteInput();
+            foreach (int pitch in build.HeldNotes)
+                held.NoteOn(pitch);
+            notes = notes is null ? held.Stream : notes.Merge(held.Stream);
+        }
         if (notes is not null)
             result += Sound.FromOperator(context => new NoteOutTap(notes, DefaultVoice, NoteTrace.Page, Keys.Clock, context), "Notes out");
         else if (build.NotesOut is { } pattern)

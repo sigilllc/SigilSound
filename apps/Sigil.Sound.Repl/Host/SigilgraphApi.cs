@@ -123,4 +123,11 @@ public sealed class OutputApi
     /// </summary>
     /// <param name="stream">The notes to send, such as <c>In.Notes.Transpose(7)</c>.</param>
     public void Notes(NoteStream stream) => _build.SetStreamNotesOutput(stream);
+
+    /// <summary>
+    /// Holds one note down on the device's note output for as long as the snippet runs, transport playing or stopped, never retriggered.
+    /// On the device it gives a drone its key the moment a patch opens. In the REPL a plain voice holds it. Call it again to hold more.
+    /// </summary>
+    /// <param name="pitch">The MIDI pitch, 0 to 127, such as <c>Pitch.E2</c>.</param>
+    public void Hold(int pitch) => _build.HoldNote(pitch);
 }
