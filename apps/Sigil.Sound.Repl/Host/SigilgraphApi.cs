@@ -67,7 +67,7 @@ public static class SigilgraphApi
     /// Notes arriving at the device's note input, played as voices: each key starts a voice built from
     /// <paramref name="voice"/> that sustains while the key is down. In the REPL the notes come from the keyboard under the editor.
     /// </summary>
-    /// <param name="polyphony">The most notes sounding at once, 1 to 32.</param>
+    /// <param name="polyphony">The most notes sounding at once, 1 to 64.</param>
     /// <param name="voice">Describes the sound of one note from its pitch, velocity and gate.</param>
     public static Sound Poly(int polyphony, Func<Voice, Sound> voice) =>
         SigilgraphBuild.Require().DeclarePoly(polyphony, voice);

@@ -13,8 +13,8 @@ internal static class SigilgraphLimits
     // Control jacks are not a design limit: the device makes one for each index a script uses. 64 is a ceiling against runaway code.
     public const int ControlInputs = 64;
     public const int ControlOutputs = 64;
-    public const int MaxPolyphony = 32;
-    public const int MaxNameLength = 24;
+    public const int MaxPolyphony = 64;
+    public const int MaxNameLength = 256;
 }
 
 /// <summary>
@@ -158,7 +158,7 @@ internal sealed class SigilgraphBuild
         if (string.IsNullOrWhiteSpace(name))
             throw new SigilgraphException("Asset needs a name, which becomes its label on the faceplate.");
         if (name.Length > SigilgraphLimits.MaxNameLength)
-            throw new SigilgraphException($"Asset name '{name}' is longer than {SigilgraphLimits.MaxNameLength} characters.");
+            throw new SigilgraphException($"Asset name '{name}' is longer than {SigilgraphLimits.MaxNameLength} characters, a ceiling that only stops runaway text.");
 
         bool known = _assets.Contains(name, StringComparer.OrdinalIgnoreCase);
 
@@ -174,7 +174,7 @@ internal sealed class SigilgraphBuild
         if (string.IsNullOrWhiteSpace(name))
             throw new SigilgraphException($"{kind} needs a name, which becomes its label on the faceplate.");
         if (name.Length > SigilgraphLimits.MaxNameLength)
-            throw new SigilgraphException($"{kind} name '{name}' is longer than {SigilgraphLimits.MaxNameLength} characters.");
+            throw new SigilgraphException($"{kind} name '{name}' is longer than {SigilgraphLimits.MaxNameLength} characters, a ceiling that only stops runaway text.");
         if (!double.IsFinite(@default) || !double.IsFinite(min) || !double.IsFinite(max))
             throw new SigilgraphException($"{kind} '{name}' needs finite numbers for its default, minimum and maximum.");
         if (min >= max)
