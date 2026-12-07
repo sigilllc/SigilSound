@@ -10,8 +10,9 @@ internal sealed class SigilgraphException(string message) : Exception(message);
 /// <summary>The device's fixed numbers, copied from the Workbench so a snippet that fits here fits there. A test compares them.</summary>
 internal static class SigilgraphLimits
 {
-    public const int ControlInputs = 4;
-    public const int ControlOutputs = 2;
+    // Control jacks are not a design limit: the device makes one for each index a script uses. 64 is a ceiling against runaway code.
+    public const int ControlInputs = 64;
+    public const int ControlOutputs = 64;
     public const int MaxPolyphony = 32;
     public const int MaxNameLength = 24;
 }
@@ -214,7 +215,9 @@ internal sealed class SigilgraphBuild
     private static void CheckIndex(int index, int count, string what)
     {
         if ((uint)index >= (uint)count)
-            throw new SigilgraphException($"There is no {what} {index}; use 0 to {count - 1}.");
+            throw new SigilgraphException(index < 0
+                ? $"There is no {what} {index}; the first is 0."
+                : $"There is no {what} {index}: a script can use {what}s 0 to {count - 1}. That ceiling only stops runaway code; the device makes a jack for each one you use.");
     }
 }
 

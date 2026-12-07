@@ -84,7 +84,7 @@ public sealed class InputApi
     public Sound Audio => _build.AudioInput;
 
     /// <summary>A control signal arriving at the device. Zero until you move its slider on the page.</summary>
-    /// <param name="index">Which control input, 0 to 3.</param>
+    /// <param name="index">Which control input, 0 to 63 (64 is a ceiling that only stops runaway code).</param>
     public Sound Control(int index) => _build.ControlInput(index);
 
     /// <summary>
@@ -102,7 +102,7 @@ public sealed class OutputApi
     internal OutputApi(SigilgraphBuild build) => _build = build;
 
     /// <summary>Sends a sound out of one of the device's control outputs, for example an LFO to modulate another device's knob.</summary>
-    /// <param name="index">Which control output, 0 or 1.</param>
+    /// <param name="index">Which control output, 0 to 63 (64 is a ceiling that only stops runaway code).</param>
     /// <param name="sound">The signal, nominally between -1 and 1.</param>
     public void Control(int index, Sound sound) => _build.SetControlOutput(index, sound);
 
