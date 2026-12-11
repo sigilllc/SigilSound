@@ -163,7 +163,7 @@ internal static class SigilgraphExamples
             var gate     = Knob("Gate", 0.2, 0.03, 2.0, Curve.Log);
             var velocity = Knob("Velocity", 0.75, 0, 1);
 
-            var timing   = Picker("Timing", "1/8", "1/16", "1/32", "1/4");
+            var timing   = Picker("Timing", "1/2", "1", "1/4", "1/8", "1/16", "1/32");
             var tuning   = Picker("Scale", "pentatonic", "dorian", "lydian", "maj9", "m9");
 
             var pentatonic = Scale.Parse("c4 major pentatonic");
@@ -174,7 +174,7 @@ internal static class SigilgraphExamples
 
             Out.Notes(NoteStream.Pulse(
                     voices: 32,
-                    stepBeats: i => (timing.Value < 1 ? 0.5 : timing.Value < 2 ? 0.25 : timing.Value < 3 ? 0.125 : 1.0)
+                    stepBeats: i => (timing.Value < 1 ? 2.0 : timing.Value < 2 ? 4.0 : timing.Value < 3 ? 1.0 : timing.Value < 4 ? 0.5 : timing.Value < 5 ? 0.25 : 0.125)
                                     * (1.0 + 16.0 * drift.Value)
                                     / (1.0 + (16 + (i == 0 ? 0 : i % 2 == 1 ? (i + 1) / 2 : -i / 2)) * drift.Value),
                     pitch: i => (tuning.Value < 1 ? pentatonic : tuning.Value < 2 ? dorian : tuning.Value < 3 ? lydian : tuning.Value < 4 ? maj9 : m9)[
