@@ -10,7 +10,9 @@ It is built on exactly the pieces described in [Hosting](hosting.md):
 
 | In the script | In the device |
 | --- | --- |
-| `Knob("Cutoff", ...)` | a `Control`, drawn as a knob on the faceplate |
+| `Knob("Cutoff", ...)`, `Slider(...)` | a `Control`, drawn as a knob or fader on the faceplate |
+| `Picker("Scale", "major", ...)` | a pill selector on the faceplate whose `.Value` gives the chosen entry index (0 for the first) |
+| `knob.Value`, `picker.Value` | read inside a `NoteStream`'s `Select`, `Where`, `Length`, `Pulse` or `Euclidean` functions per note or tick |
 | `In.Notes`, `Poly(...)` | a `NoteInput` fed from the device's note port |
 | a pattern without a tempo | a `HostClock` that follows the Workbench transport, so the script plays in bar with the rest of the patch |
 | editing the script | a `Slot` swap: the new script fades in over the old one while the patch keeps playing |
@@ -21,7 +23,7 @@ The device's own guide lives with the Workbench. A script written there also run
 
 The [REPL](https://sound.sigilaud.io/repl/) compiles C# snippets in the browser and plays them through Web Audio. Every example on this site has an **Open in REPL** link. Press Ctrl+Enter to run what you typed; the new sound crossfades in over the old one, so you can edit while it plays. A pattern without its own tempo follows the page's clock, so an edit made while it plays carries on from the same beat; Stop, then Run, starts from the top.
 
-Its **Sigilgraph** mode adds a simulation of the Sound Script device's API (`Knob`, `Slider`, `In`, `Out`, `Poly`), so a device script can be tried, and shared, without the app.
+Its **Sigilgraph** mode adds a simulation of the Sound Script device's API (`Knob`, `Slider`, `Picker`, `In`, `Out`, `Poly`, `ControlValues.Value`), so a device script can be tried, and shared, without the app.
 
 ## Your own app
 

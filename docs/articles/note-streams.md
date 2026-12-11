@@ -27,9 +27,10 @@ A key pressed again while it is down ends its first note before the second start
 
 | Group | Operators |
 | --- | --- |
+| Generate | `NoteStream.Pulse(...)`, `NoteStream.Euclidean(...)` |
 | Change or choose | `Select(n => ...)`, `Where(n => ...)`, and the shorthands `Transpose(semitones)` and `Velocity(v)` |
 | One into several | `Harmonize(semitones)`, `Harmonize(scale, degrees)`, `SelectMany` |
-| Time | `Delay`, `Echo`, `Strum`, `Length`, `Humanize` |
+| Time | `Delay`, `Echo`, `Strum`, `Length(beats)`, `Length(n => beats)`, `Humanize` |
 | Voicing | `Mono(priority)`, `Latch()` |
 | Combine | `Merge(...)`, or `a + b` |
 | Out | `Play(voice)`, `Gate()`, `Compile()` (for a host), and the bridges below |
@@ -48,7 +49,43 @@ sound * 0.2
 
 ### Time
 
-`Delay`, `Echo` and `Strum` work in beats at the tempo of the input's [`HostClock`](hosting.md) (set `NoteInput.Clock`), or at 120 bpm without one, and keep running while the transport is stopped. A delayed note keeps its length: both its start and its end move. `Strum` spreads notes that start together one after the other, in the order they came; `Length` ends every note after a fixed time whatever the key does; `Humanize` makes the playing a little late and a little different, by amounts that depend only on a seed and the note. Events are placed in the block they fall in, so timing is exact to a block (under 6 ms at the default size).
+`Delay`, `Echo` and `Strum` work in beats at the tempo of the input's [`HostClock`](hosting.md) (set `NoteInput.Clock`), or at 120 bpm without one, and keep running while the transport is stopped. A delayed note keeps its length: both its start and its end move. `Strum` spreads notes that start together one after the other, in the order they came. `Length` ends every note after a time whatever the key does: pass a fixed number (`Length(0.25)`) or a function evaluated per note on start (`Length(n => beats)`), clamped to `0.01..64` beats (non-finite values fall back to `0.25`), so gate duration can follow a knob or modulator from short ticks to overlapping sustains. `Humanize` makes the playing a little late and a little different, by amounts that depend only on a seed and the note. Events are placed in the block they fall in, so timing is exact to a block (under 6 ms at the default size).
+
+### Generating streams: Pulse and Euclidean
+
+Where a [`Pattern<T>`](notes-and-patterns.md) is a score fixed at build time, `NoteStream.Pulse` and `NoteStream.Euclidean` generate live notes on the host beat grid using beat-phase accumulators. Their `Func` parameters are read on every block or step, so knobs and modulators can change step separation, pulse count, step count, rotation, active gates, and pitches while the stream runs without clicks or bursts. Neither generator overloads `NoteEvent.Channel` (it stays `0`).
+
+- **`NoteStream.Pulse(stepBeats)`** / **`NoteStream.Pulse(() => stepBeats)`**: triggers one note every `stepBeats` beats (clamped to `0.03125..16`).
+- **`NoteStream.Pulse(voices, i => stepBeats, i => pitch, i => active)`**: runs `1..32` independent phase voices in lockstep. All phases advance even when `active(i)` returns `false`, so voices enter and leave in phase. Pitches outside `0..127` are skipped.
+- **`NoteStream.Euclidean(...)`**: Bjorklund distribution of `pulses` across `steps` (`1..64`) at `stepBeats` per step, with optional `rotation` and optional per-step `pitch(stepIndex)`.
+
+```csharp
+// A melodic Euclidean rhythm (5 hits across 8 sixteenth-note steps) mapped onto D dorian, played with a short gate.
+var dorian = Scale.Parse("d4 dorian");
+var sound = NoteStream.Euclidean(
+        pulses: () => 5,
+        steps: () => 8,
+        stepBeats: () => 0.25,
+        rotation: null,
+        pitch: step => dorian[step])
+    .Length(_ => 0.2)
+    .Play(v => Triangle(v.Frequency).Adsr(0.005, 0.15, 0, 0.15));
+sound * 0.3
+```
+
+```csharp
+// Multi-voice Pulse: 8 voices start together in unison, drift apart by rate and realign every 16 steps.
+var pentatonic = Scale.Parse("d4 major pentatonic");
+var drift = 0.0625;
+var wave = NoteStream.Pulse(
+        voices: 8,
+        stepBeats: i => 0.25 * (1.0 + 7.0 * drift) / (1.0 + i * drift),
+        pitch: i => pentatonic[i],
+        active: i => i < 8)
+    .Length(_ => 0.18)
+    .Play(v => Sine(v.Frequency).Adsr(0.003, 0.12, 0, 0.12));
+wave * 0.25
+```
 
 ### Voicing
 
@@ -134,11 +171,11 @@ foreach (var e in runner.Reset())
 
 ## Try it
 
-The REPL has starter snippets for all of this. **Note streams** and **A tune through a stream** are self-contained; **Note streams (Keys)** and **Follow the chord (Keys)** use the keyboard under the editor, so hold a chord and hear the run follow it. In Sigilgraph mode the four **Notes out** snippets send notes with `Out.Notes`, and a strip beside the oscilloscope draws them as they sound.
+The REPL has starter snippets for all of this. **Note streams** and **A tune through a stream** are self-contained; **Note streams (Keys)** and **Follow the chord (Keys)** use the keyboard under the editor, so hold a chord and hear the run follow it. In Sigilgraph mode the **Notes out** snippets (including **Notes out: pendulum wave**) send notes with `Out.Notes`, and a strip beside the oscilloscope draws them as they sound.
 
 ## Limits
 
-- Per step: 128 notes sounding, 512 events a block, 512 scheduled events (delays, echoes), 16 notes from one note in `SelectMany`, 8 intervals in `Harmonize`, 16 echoes.
-- Operator arguments are plain numbers, fixed when the stream is built (the same as `Pattern<Note>.Transpose`): a knob cannot drive `Transpose` or `Echo`. A start that does not fit is dropped; its end is never sent.
+- Per step: 128 notes sounding, 512 events a block, 512 scheduled events (delays, echoes), 16 notes from one note in `SelectMany`, 8 intervals in `Harmonize`, 16 echoes, 32 voices in multi-voice `Pulse`, 64 steps in `Euclidean`.
+- `Pulse`, `Euclidean`, `Length(n => ...)`, `Select` and `Where` read their functions on every block, tick or note. Other operator arguments are plain numbers fixed when the stream is built (the same as `Pattern<Note>.Transpose`): a knob cannot drive `Transpose` or `Echo`. A start that does not fit is dropped; its end is never sent.
 - The stream's notes carry no bend, pressure or slide (a `PlayingNote`'s expression is for `NoteInput.Play`).
 - Events are quantized to the block they fall in. A host that wants sub-block timing is a later refinement.

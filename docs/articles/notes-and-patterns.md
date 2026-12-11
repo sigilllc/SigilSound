@@ -36,12 +36,18 @@ Scale.Minor(Pitch.C2).Notes(Mini.Integers("0 2 4 7"))
     .Play(v => Saw(v.Frequency).LowPass(600, q: 2).Adsr(0.005, 0.1, 0.5, 0.1), bpm: 100) * 0.4
 ```
 
-`Chord` produces a chord, and `Arp` spreads it out into an arpeggio. `ArpMode` is `Up`, `Down`, `UpDown` or `DownUp`.
+`Chord` produces a chord, and `Arp` spreads it out into an arpeggio. `ArpMode` is `Up`, `Down`, `UpDown` or `DownUp`. `ToScale()` turns a chord's pitch classes into an octave-stacked `Scale` rooted on its lowest pitch (extensions such as ninths fold into the octave), so `scale[degree]` and `scale.Notes(...)` can walk any chord.
 
 ```csharp
 // Minor sevenths, arpeggiated up and down over two octaves.
 Mini.Chords("<c3:min7 f3:7>").Arp(ArpMode.UpDown, octaves: 2)
     .Play(v => Saw(v.Frequency).LowPass(1200).Adsr(0.005, 0.1, 0.5, 0.2), bpm: 100) * 0.25
+```
+
+```csharp
+// A major ninth chord turned into a scale and walked by degree.
+Chord.Parse("d3:maj9").ToScale().Notes(Mini.Integers("0 1 2 3 4 5"))
+    .Play(v => Triangle(v.Frequency).Adsr(0.005, 0.12, 0.3, 0.2), bpm: 110) * 0.3
 ```
 
 ## Transforms
