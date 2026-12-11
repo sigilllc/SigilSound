@@ -350,6 +350,17 @@ public sealed class Chord
     /// <summary>Moves every note by <paramref name="semitones"/>.</summary>
     public Chord Transpose(int semitones) => new(Pitches.Select(p => p + semitones), Name);
 
+    /// <summary>
+    /// The tones of this chord as a <see cref="Scale"/> rooted on its lowest pitch, stacked by octave: degree 0 is the lowest tone,
+    /// and past its last tone the chord repeats an octave higher. Tones a ninth or more above the root fold into the octave.
+    /// </summary>
+    public Scale ToScale()
+    {
+        int root = Pitches[0];
+        int[] steps = [.. Pitches.Select(p => ((p - root) % 12 + 12) % 12).Distinct().Order()];
+        return new Scale(root, steps, Name);
+    }
+
     /// <summary>The notes one after another as a repeating pattern, each taking an equal share of the cycle.</summary>
     public Pattern<Note> Arp(ArpMode mode = ArpMode.Up, int octaves = 1) => Pat.Pure(this).Arp(mode, octaves);
 

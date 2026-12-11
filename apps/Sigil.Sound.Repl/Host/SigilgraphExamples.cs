@@ -151,5 +151,40 @@ internal static class SigilgraphExamples
 
             Silence
             """),
+        new("Notes out: pendulum wave",
+            """
+            // Sigilgraph: up to 32 voices start together in unison, swing at slightly different rates so they drift into
+            // polyrhythms, and realign every 1 / Drift steps on the transport's tempo. Move the knobs and pickers while it plays:
+            // Notes gates how many pendulums sound without resetting phase, Gate sweeps from pointillistic ticks to overlapping
+            // sustains, Timing picks the base subdivision, and Scale switches between scales and Chord.ToScale() voicings.
+            var notes    = Knob("Notes", 9, 1, 32);
+            var root     = Knob("Root", 62, 36, 84);
+            var drift    = Knob("Drift", 0.0625, 0, 0.25);
+            var gate     = Knob("Gate", 0.2, 0.03, 2.0, Curve.Log);
+            var velocity = Knob("Velocity", 0.75, 0, 1);
+
+            var timing   = Picker("Timing", "1/2", "1/4", "1/8", "1/16", "1/32");
+            var tuning   = Picker("Scale", "pentatonic", "dorian", "lydian", "maj9", "m9");
+
+            var pentatonic = Scale.Parse("c4 major pentatonic");
+            var dorian     = Scale.Parse("c4 dorian");
+            var lydian     = Scale.Parse("c4 lydian");
+            var maj9       = Chord.Parse("c4:maj9").ToScale();
+            var m9         = Chord.Parse("c4:m9").ToScale();
+
+            Out.Notes(NoteStream.Pulse(
+                    voices: 32,
+                    stepBeats: i => (timing.Value < 1 ? 2.0 : timing.Value < 2 ? 1.0 : timing.Value < 3 ? 0.5 : timing.Value < 4 ? 0.25 : 0.125)
+                                    * (1.0 + 16.0 * drift.Value)
+                                    / (1.0 + (16 + (i == 0 ? 0 : i % 2 == 1 ? (i + 1) / 2 : -i / 2)) * drift.Value),
+                    pitch: i => (tuning.Value < 1 ? pentatonic : tuning.Value < 2 ? dorian : tuning.Value < 3 ? lydian : tuning.Value < 4 ? maj9 : m9)[
+                            i == 0 ? 0 : i % 2 == 1 ? (i + 1) / 2 : -i / 2]
+                        - 60 + (int)Math.Round(root.Value),
+                    active: i => i < Math.Round(notes.Value))
+                .Select(n => n with { Velocity = (float)velocity.Value })
+                .Length(_ => gate.Value));
+
+            Silence
+            """),
     ];
 }

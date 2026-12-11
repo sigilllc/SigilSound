@@ -57,6 +57,14 @@ public static class SigilgraphApi
         SigilgraphBuild.Require().DeclareControl(name, @default, min, max, curve, isSlider: true);
 
     /// <summary>
+    /// A picker on the faceplate: a pill selector that steps through named entries. The result carries the index of the chosen entry (0 for the
+    /// first), and its <c>.Value</c> reads that index inside a note function. A modulation wire steps through the entries too.
+    /// </summary>
+    /// <param name="name">The label on the faceplate; also how the choice is found again after the code changes.</param>
+    /// <param name="entries">The names to choose between, at least two. The first is chosen when the picker first appears.</param>
+    public static Sound Picker(string name, params string[] entries) => SigilgraphBuild.Require().DeclarePicker(name, entries);
+
+    /// <summary>
     /// A sample slot on the faceplate: a selector where you pick a sample. The result is the picked sample, ready for <c>Sample(...)</c>.
     /// </summary>
     /// <param name="name">The label on the faceplate; also how the pick is found again after the code changes.</param>
@@ -130,4 +138,32 @@ public sealed class OutputApi
     /// </summary>
     /// <param name="pitch">The MIDI pitch, 0 to 127, such as <c>Pitch.E2</c>.</param>
     public void Hold(int pitch) => _build.HoldNote(pitch);
+}
+
+/// <summary>
+/// A knob, slider or picker read as a number, <c>notes.Value</c>, so a note function (the function of a stream's <c>Where</c> or
+/// <c>Select</c>) can follow it. The REPL's copy of the device's <c>ControlValues</c>.
+/// </summary>
+public static class ControlValues
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Sound, Control> Controls = new();
+
+    internal static void Register(Sound sound, Control control) => Controls.AddOrUpdate(sound, control);
+
+    extension(Sound control)
+    {
+        /// <summary>The control's current value, or the index of the picker's entry (0 for the first). Only a Knob, Slider or Picker has one.</summary>
+        public double Value
+        {
+            get
+            {
+                if (!Controls.TryGetValue(control, out var found))
+                    throw new SigilgraphException("Value can only be read from a Knob, Slider or Picker; this sound is not one of them.");
+                double value = found.Value;
+                if (!double.IsFinite(value))
+                    value = 0;
+                return found.Options is { Count: > 0 } options ? Math.Clamp(Math.Round(value), 0, options.Count - 1) : value;
+            }
+        }
+    }
 }

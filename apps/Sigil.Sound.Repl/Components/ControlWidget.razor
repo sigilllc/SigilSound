@@ -3,10 +3,19 @@
 @using System.Globalization
 
 @* One library Control as a widget on the faceplate strip. Everything it needs is on the control: the name for the label, the range for
-   the readout, Style to choose a dial or a fader, and Travel (which applies the Taper) to turn it. *@
-<div class="ctl-item @(Control.Style == ControlStyle.Slider ? "fader-item" : "dial-item")">
+   the readout, Options/Style to choose a picker, dial, or fader, and Travel (which applies the Taper) to turn it. *@
+<div class="ctl-item @(IsPicker ? "picker-item" : Control.Style == ControlStyle.Slider ? "fader-item" : "dial-item")">
     <span class="ctl-name" title="@Control.Name">@Control.Name</span>
-    @if (Control.Style == ControlStyle.Slider)
+    @if (IsPicker)
+    {
+        <select class="sel ctl-picker" value="@SelectedIndex" aria-label="@Control.Name" @onchange="OnPick">
+            @for (int i = 0; i < Control.Options!.Count; i++)
+            {
+                <option value="@i">@Control.Options[i]</option>
+            }
+        </select>
+    }
+    else if (Control.Style == ControlStyle.Slider)
     {
         <input class="fader" type="range" min="0" max="1" step="0.001" value="@Travel"
                aria-label="@Control.Name" aria-valuetext="@Text"
@@ -26,7 +35,10 @@
             </svg>
         </div>
     }
-    <span class="ctl-val">@Text</span>
+    @if (!IsPicker)
+    {
+        <span class="ctl-val">@Text</span>
+    }
 </div>
 
 @code {
@@ -40,13 +52,17 @@
     [Parameter, EditorRequired]
     public Control Control { get; set; } = null!;
 
+    private bool IsPicker => Control.Options is { Count: > 0 };
+
+    private int SelectedIndex => IsPicker ? (int)Math.Clamp(Math.Round(Control.Value), 0, Control.Options!.Count - 1) : 0;
+
     private double Travel => Control.Travel;
 
-    private string Text => Control.Value.ToString("G4", CultureInfo.InvariantCulture);
+    private string Text => IsPicker ? Control.Options![SelectedIndex] : Control.Value.ToString("G4", CultureInfo.InvariantCulture);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_attached || Control.Style == ControlStyle.Slider)
+        if (_attached || IsPicker || Control.Style == ControlStyle.Slider)
             return;
         _attached = true;
         _self = DotNetObjectReference.Create(this);
@@ -72,6 +88,12 @@
     {
         if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double t))
             Control.Travel = t;
+    }
+
+    private void OnPick(ChangeEventArgs e)
+    {
+        if (IsPicker && int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int index))
+            Control.Value = Math.Clamp(index, 0, Control.Options!.Count - 1);
     }
 
     private void OnKey(KeyboardEventArgs e)

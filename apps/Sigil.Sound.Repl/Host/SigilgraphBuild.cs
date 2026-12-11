@@ -220,6 +220,42 @@ internal sealed class SigilgraphBuild
         // The control is the page's: it keeps the value you set across edits, like the device's knob does.
         var control = _session.ControlFor(key, name, @default, min, max, taper, style);
         var sound = (Sound)control;
+        ControlValues.Register(sound, control);
+        _declared.Add(control);
+        _sounds[key] = sound;
+        return sound;
+    }
+
+    internal Sound DeclarePicker(string name, string[] entries)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new SigilgraphException("Picker needs a name, which becomes its label on the faceplate.");
+        if (name.Length > SigilgraphLimits.MaxNameLength)
+            throw new SigilgraphException($"Picker name '{name[..40]}...' is longer than {SigilgraphLimits.MaxNameLength} characters, a ceiling that only stops runaway text.");
+        if (entries is null || entries.Length < 2)
+            throw new SigilgraphException($"Picker '{name}' needs at least two entries to choose between.");
+        if (entries.Length > 64)
+            throw new SigilgraphException($"Picker '{name}' lists {entries.Length} entries; 64 is the ceiling, which only stops runaway code.");
+        foreach (string entry in entries)
+        {
+            if (string.IsNullOrWhiteSpace(entry))
+                throw new SigilgraphException($"Picker '{name}' has an empty entry; every entry needs a name to show on the faceplate.");
+            if (entry.Length > SigilgraphLimits.MaxNameLength)
+                throw new SigilgraphException($"Picker '{name}' has an entry longer than {SigilgraphLimits.MaxNameLength} characters, a ceiling that only stops runaway text.");
+        }
+
+        string key = "p:" + name;
+        if (_sounds.TryGetValue(key, out var existing))
+        {
+            var first = _declared.First(c => c.Options is not null && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (!first.Options!.SequenceEqual(entries, StringComparer.Ordinal))
+                throw new SigilgraphException($"Picker '{name}' is declared twice with different values; use the same arguments, or a different name.");
+            return existing;
+        }
+
+        var control = _session.ChoiceFor(key, name, entries);
+        var sound = (Sound)control;
+        ControlValues.Register(sound, control);
         _declared.Add(control);
         _sounds[key] = sound;
         return sound;
@@ -309,6 +345,16 @@ internal sealed class SigilgraphSession
 
     internal AudioBuffer ResolveAsset(string name) =>
         (AssetResolver ?? throw new SigilgraphException($"Asset(\"{name}\") is not available in the web REPL yet; load a dropped sample with Samples.Load(\"{name}.wav\") instead."))(name);
+
+    internal Control ChoiceFor(string key, string name, IReadOnlyList<string> entries)
+    {
+        if (_controls.TryGetValue(key, out var kept) && kept.Options is { } options && options.SequenceEqual(entries, StringComparer.Ordinal))
+            return kept;
+
+        var control = Control.Choice(name, entries);
+        _controls[key] = control;
+        return control;
+    }
 
     internal Control ControlFor(string key, string name, double @default, double min, double max, ControlTaper taper, ControlStyle style)
     {

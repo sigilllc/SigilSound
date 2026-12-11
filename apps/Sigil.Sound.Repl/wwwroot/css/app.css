@@ -305,6 +305,18 @@ button {
     min-width: 132px;
 }
 
+.picker-item {
+    min-width: 120px;
+    justify-content: center;
+    align-self: stretch;
+}
+
+.ctl-picker {
+    width: 100%;
+    color: var(--teal);
+    font-size: var(--t-small);
+}
+
 .ctl-name {
     max-width: 120px;
     overflow: hidden;

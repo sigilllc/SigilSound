@@ -26,6 +26,7 @@ Sigil.Sound.Chord.Pitches.get -> System.Collections.Generic.IReadOnlyList<int>!
 Sigil.Sound.Chord.Steps(Sigil.Sound.Pattern<int>! steps) -> Sigil.Sound.Pattern<Sigil.Sound.Note>!
 Sigil.Sound.Chord.Steps(string! steps) -> Sigil.Sound.Pattern<Sigil.Sound.Note>!
 Sigil.Sound.Chord.ToPattern() -> Sigil.Sound.Pattern<Sigil.Sound.Note>!
+Sigil.Sound.Chord.ToScale() -> Sigil.Sound.Scale!
 Sigil.Sound.Chord.Transpose(int semitones) -> Sigil.Sound.Chord!
 Sigil.Sound.ChordLatch
 Sigil.Sound.ChordLatch.Gated = 1 -> Sigil.Sound.ChordLatch
@@ -123,16 +124,26 @@ Sigil.Sound.NoteStream.Chord(double settle = 0.035, Sigil.Sound.ChordLatch latch
 Sigil.Sound.NoteStream.Compile(Sigil.Sound.HostClock? clock = null, int sampleRate = 48000) -> Sigil.Sound.NoteStreamRunner!
 Sigil.Sound.NoteStream.Delay(double beats) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Echo(int repeats, double beats, double decay = 0.6) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Euclidean(System.Func<int>! pulses, System.Func<int>! steps, System.Func<double>! stepBeats) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Euclidean(System.Func<int>! pulses, System.Func<int>! steps, System.Func<double>! stepBeats, System.Func<int>! rotation) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Euclidean(System.Func<int>! pulses, System.Func<int>! steps, System.Func<double>! stepBeats, System.Func<int>? rotation, System.Func<int, int>! pitch) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Euclidean(int pulses, int steps, double stepBeats, int rotation = 0, int pitch = 60, float velocity = 0.8) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Fold<TState>(TState seed, System.Func<TState, Sigil.Sound.NoteEvent, TState>! step) -> Sigil.Sound.Pattern<TState>!
 Sigil.Sound.NoteStream.Gate() -> Sigil.Sound.Sound!
 Sigil.Sound.NoteStream.Harmonize(Sigil.Sound.Scale! scale, params int[]! degrees) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Harmonize(params int[]! semitones) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Humanize(double timing, double velocity = 0.1, int seed = 0) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Latch() -> Sigil.Sound.NoteStream!
+Sigil.Sound.NoteStream.Length(System.Func<Sigil.Sound.NoteEvent, double>! beats) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Length(double beats) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Merge(params Sigil.Sound.NoteStream![]! others) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Mono(Sigil.Sound.NotePriority priority = Sigil.Sound.NotePriority.Last) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Play(System.Func<Sigil.Sound.Voice!, Sigil.Sound.Sound!>! voice, int polyphony = 8) -> Sigil.Sound.Sound!
+static Sigil.Sound.NoteStream.Pulse(System.Func<double>! stepBeats) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Pulse(double stepBeats) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Pulse(double stepBeats, int pitch, float velocity) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Pulse(int voices, System.Func<int, double>! stepBeats, System.Func<int, int>! pitch) -> Sigil.Sound.NoteStream!
+static Sigil.Sound.NoteStream.Pulse(int voices, System.Func<int, double>! stepBeats, System.Func<int, int>! pitch, System.Func<int, bool>! active) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Scan<TState>(TState seed, System.Func<TState, Sigil.Sound.NoteEvent, Sigil.Sound.NoteEmitter!, TState>! step) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.Select(System.Func<Sigil.Sound.NoteEvent, Sigil.Sound.NoteEvent>! map) -> Sigil.Sound.NoteStream!
 Sigil.Sound.NoteStream.SelectMany(Sigil.Sound.NoteExpander! expand) -> Sigil.Sound.NoteStream!

@@ -371,6 +371,17 @@ public sealed partial class NoteStream
     }
 
     /// <summary>
+    /// Gives each note a length computed when it starts: it ends after the returned number of beats, held or not. Non-finite
+    /// results fall back to 0.25 beats, and the length is clamped to 0.01..64 beats.
+    /// </summary>
+    /// <param name="beats">Called once per note on the audio thread; returns the note's length in beats.</param>
+    public NoteStream Length(Func<NoteEvent, double> beats)
+    {
+        ArgumentNullException.ThrowIfNull(beats);
+        return Then("Length", input => new DynamicLengthStage(input, beats));
+    }
+
+    /// <summary>
     /// Makes the playing a little less exact: each note starts later by up to <paramref name="timing"/> beats and its velocity moves by up
     /// to <paramref name="velocity"/>. The amounts depend only on the seed and the note, so the same performance humanizes the same way.
     /// </summary>

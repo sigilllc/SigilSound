@@ -133,8 +133,8 @@ public sealed class SigilgraphHostTests : IDisposable
     [InlineData("Knob(\"A\", 3, 0, 2)", "outside 0 to 2")]
     [InlineData("Knob(\"A\", 1, 0, 2, Curve.Log)", "minimum must be above zero")]
     [InlineData("Knob(\"A\", 1, 0, 2) + Knob(\"A\", 1, 0, 5)", "declared twice with different values")]
-    [InlineData("In.Control(4)", "There is no control input 4; use 0 to 3")]
-    [InlineData("(In.Audio * Poly(0, v => Saw(v.Frequency)))", "Poly allows 1 to 32")]
+    [InlineData("In.Control(64)", "There is no control input 64")]
+    [InlineData("(In.Audio * Poly(0, v => Saw(v.Frequency)))", "Poly allows 1 to 64")]
     public void The_device_rules_apply_with_the_devices_messages(string expression, string message)
     {
         var result = SnippetCompiler.Compile(expression, SigilgraphProfile.Instance);
