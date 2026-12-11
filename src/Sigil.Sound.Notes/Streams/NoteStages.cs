@@ -396,6 +396,31 @@ internal sealed class LengthStage(NoteStage input, double beats) : NoteStage
     protected override void ClearState() => _queue.Clear();
 }
 
+/// <summary>Gives each note a length evaluated from <paramref name="beats"/> as it starts.</summary>
+internal sealed class DynamicLengthStage(NoteStage input, Func<NoteEvent, double> beats) : NoteStage
+{
+    private readonly ScheduledQueue _queue = new();
+
+    protected override void Compute(in BlockTime time)
+    {
+        foreach (var e in input.Run(time))
+        {
+            if (e.Kind != NoteEventKind.On)
+                continue;
+
+            double raw = beats(e);
+            double duration = double.IsFinite(raw) ? Math.Clamp(raw, 0.01, 64.0) : 0.25;
+            if (Emit(e.Id, e) && !_queue.Add(time.Elapsed + duration, ScheduledQueue.Op.End, e.Id, e))
+                ReleaseOwner(e.Id);
+        }
+
+        while (_queue.TryTake(time.ElapsedEnd, out var item))
+            ReleaseOwner(item.Owner);
+    }
+
+    protected override void ClearState() => _queue.Clear();
+}
+
 /// <summary>Moves each note a little later and changes its velocity a little, by amounts that depend only on the seed and the note.</summary>
 internal sealed class HumanizeStage(NoteStage input, double timing, double velocity, int seed) : NoteStage
 {

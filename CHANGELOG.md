@@ -2,6 +2,18 @@
 
 All notable changes to the Sigil.Sound packages. The format follows [Keep a Changelog](https://keepachangelog.com/), and the versions follow [Semantic Versioning](https://semver.org/). Before 1.0 a minor version may change the public API; [Versioning](docs/articles/versioning.md) says what each number promises.
 
+## 0.3.0
+
+A minor release adding live, transport-locked generative note stream primitives, dynamic note duration, and chord-to-scale conversion, along with Sigilgraph REPL host parity and a Pendulum Wave example. Nothing is removed or renamed.
+
+### Added
+
+- **`NoteStream.Pulse`**: transport-locked pulse stream factories. Single-voice overloads (`Pulse(stepBeats)`, `Pulse(stepBeats, pitch, velocity)`, `Pulse(() => stepBeats)`) and multi-voice lockstep phase overloads (`Pulse(voices, i => stepBeats, i => pitch)` and `Pulse(voices, i => stepBeats, i => pitch, i => active)`) for polyrhythms and pendulum waves without overloading `NoteEvent.Channel`.
+- **`NoteStream.Euclidean`**: transport-locked Bjorklund Euclidean rhythm factories with fixed parameters or live per-block `Func` parameters for pulses, steps, step size, rotation, and optional per-step `pitch`.
+- **`NoteStream.Length(Func<NoteEvent, double> beats)`**: evaluates note duration per note on start (clamped to 0.01..64 beats, non-finite values fall back to 0.25) so gate length can be modulated live.
+- **`Chord.ToScale()`**: turns a chord's pitch classes into an octave-stacked `Scale` rooted on its lowest pitch.
+- **REPL (`SigilgraphHost`):** added `Picker(name, entries)` and `ControlValues.Value` (reading knobs, sliders, and pickers as numbers inside note and generator lambdas), plus a **Notes out: pendulum wave** example in `SigilgraphExamples`.
+
 ## 0.2.1
 
 A patch release for hosts that compile scripts in one place and run them in another. It adds two members to `Sigil.Sound.Repl.Core` and changes nothing else; no sound changes.
