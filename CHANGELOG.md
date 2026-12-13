@@ -2,6 +2,14 @@
 
 All notable changes to the Sigil.Sound packages. The format follows [Keep a Changelog](https://keepachangelog.com/), and the versions follow [Semantic Versioning](https://semver.org/). Before 1.0 a minor version may change the public API; [Versioning](docs/articles/versioning.md) says what each number promises.
 
+## 0.3.1
+
+A metadata-only patch release. No code or sound changes.
+
+### Changed
+
+- The NuGet package project URL now points to the documentation site, https://sound.sigilaud.io/, instead of the GitHub repository. The repository link stays in the package's source metadata.
+
 ## 0.3.0
 
 A minor release adding live, transport-locked generative note stream primitives, dynamic note duration, and chord-to-scale conversion, along with Sigilgraph REPL host parity and a Pendulum Wave example. Nothing is removed or renamed.
